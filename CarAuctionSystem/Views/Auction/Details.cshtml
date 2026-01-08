@@ -1,0 +1,104 @@
+@model CarAuctionSystem.Models.Auction
+
+<section class="car-details-section">
+    <div class="row">
+        <div class="col-6">
+            <div class="media-col">
+                <img src="@Model.Car.ImagePath" class="img-fluid mb-3" />
+            </div>
+        </div>
+        <div class="col-6">
+            <div class="info-col">
+                <h2>@Model.Car.Brand @Model.Car.Model</h2>
+
+                <p><strong>Base Price:</strong> @Model.Car.BasePrice</p>
+
+                <p>
+                    <strong>Highest Bid:</strong>
+                    @(Model.Bids.Any() ? Model.Bids.Max(b => b.Amount) : Model.Car.BasePrice)
+                </p>
+
+                <p id="countdown"></p>
+
+                @if (User.Identity.IsAuthenticated && !Model.IsClosed)
+                {
+                    <form method="post" action="@Url.Action("PlaceBid", "Bid")">
+                        <input type="hidden" name="auctionId" value="@Model.CarId" />
+                        <input type="number" name="amount" class="form-control" required />
+                        <button class="btn btn-success mt-2">Place Bid</button>
+                    </form>
+                }
+                else
+                {
+                    <p>Please login for Participate in Auction</p>
+                }
+
+                @if (Model.IsClosed)
+                {
+                    var winner = Model.Bids
+                        .OrderByDescending(b => b.Amount)
+                        .FirstOrDefault();
+
+                    <div class="alert alert-danger">
+                        <strong>Auction Closed</strong><br />
+
+                        @if (winner != null)
+                        {
+                            <p>Winner: <strong>@winner.User.UserName</strong></p>
+                            <p>Winning Bid: @winner.Amount</p>
+                        }
+                        else
+                        {
+                            <p>No bids were placed.</p>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="car-bidding-history mt-3">
+    <h3>Bid History</h3>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Bidder</th>
+                <th>Amount</th>
+                <th>Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var bid in Model.Bids.OrderByDescending(b => b.BidTime))
+            {
+                <tr>
+                    <td>@bid.User.UserName</td>
+                    <td>@bid.Amount</td>
+                    <td>@bid.BidTime</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>
+
+
+<script>
+    var endTime = new Date("@Model.EndTime").getTime();
+
+    setInterval(function () {
+        var now = new Date().getTime();
+        var diff = endTime - now;
+
+        if (diff <= 0) {
+            document.getElementById("countdown").innerHTML = "Auction ended";
+            return;
+        }
+
+        var hours = Math.floor(diff / (1000 * 60 * 60));
+        var minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+
+        document.getElementById("countdown").innerHTML =
+            hours + "h " + minutes + "m remaining";
+    }, 1000);
+</script>

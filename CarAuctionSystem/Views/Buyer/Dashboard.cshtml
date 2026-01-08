@@ -1,0 +1,96 @@
+@* Buyer Dashboard *@
+@using CarAuctionSystem.Models
+@model IEnumerable<Auction>
+
+<section class="mt-4">
+    <h2 class="mb-4">My Bidding Auctions</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            You haven't participated in any auctions yet. Browse cars to place your bid!
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            @foreach (var auction in Model)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm">
+                        <img src="@auction.Car.ImagePath" class="card-img-top" style="height:180px; object-fit:cover;" alt="@auction.Car.Brand @auction.Car.Model" />
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">@auction.Car.Brand @auction.Car.Model</h5>
+                            <p class="card-text text-truncate">@auction.Car.Specifications</p>
+
+                            <p class="mb-1">
+                                Status:
+                                @if (auction.IsClosed)
+                                {
+                                    <span class="badge bg-danger">Closed</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">Live</span>
+                                }
+                            </p>
+
+                            <p class="mb-2">
+                                Highest Bid:
+                                @if (auction.Bids.Any())
+                                {
+                                    <strong>@auction.Bids.Max(b => b.Amount)</strong>
+                                }
+                                else
+                                {
+                                    <strong>@auction.Car.BasePrice</strong>
+                                }
+                            </p>
+
+                            @if (!auction.IsClosed)
+                            {
+                                <p class="mb-2" id="countdown-@auction.CarId"></p>
+                            }
+
+                            <div class="mt-auto">
+                                @Html.ActionLink("View Auction", "Details", "Auction", new { id = auction.CarId }, new { @class = "btn btn-sm btn-primary w-100" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script>
+        // Build a JS array of live auctions with countdowns
+        var liveAuctions = [
+            @foreach (var a in Model.Where(x => !x.IsClosed))
+            {
+                <text>{ id: "@a.CarId", endTime: "@a.EndTime" },</text>
+            }
+        ];
+
+        liveAuctions.forEach(function(a) {
+            var countdownElem = document.getElementById("countdown-" + a.id);
+            var endTime = new Date(a.endTime).getTime();
+
+            setInterval(function () {
+                var now = new Date().getTime();
+                var diff = endTime - now;
+
+                if (diff <= 0) {
+                    countdownElem.innerHTML = "Auction ended";
+                    return;
+                }
+
+                var hours = Math.floor(diff / (1000 * 60 * 60));
+                var minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+
+                countdownElem.innerHTML = hours + "h " + minutes + "m remaining";
+            }, 1000);
+        });
+    </script>
+}

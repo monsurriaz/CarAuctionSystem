@@ -1,0 +1,46 @@
+﻿@model CarAuctionSystem.Models.Car
+
+@{
+    ViewBag.Title = "Approve Car Auction";
+}
+
+<section class="mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+
+            <div class="card shadow-sm p-4">
+                <h3 class="card-title mb-3 text-center">Approve Car Auction</h3>
+
+                <div class="text-center mb-4">
+                    <img src="@Model.ImagePath" alt="@Model.Brand @Model.Model" class="img-fluid rounded" style="max-height:200px; object-fit:cover;" />
+                    <h4 class="mt-2">@Model.Brand @Model.Model</h4>
+                    <p class="text-muted">@Model.Specifications</p>
+                    <span class="badge bg-info">Base Price: @Model.BasePrice.ToString("C")</span>
+                </div>
+
+                @using (Html.BeginForm("ApproveCar", "Admin", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="carId" value="@Model.CarId" />
+
+                    <div class="mb-3">
+                        <label for="durationValue" class="form-label">Duration</label>
+                        <input type="number" class="form-control" name="durationValue" required min="1" placeholder="Enter numeric value" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="durationUnit" class="form-label">Unit</label>
+                        <select class="form-select" name="durationUnit" required>
+                            <option value="Minutes">Minutes</option>
+                            <option value="Hours">Hours</option>
+                            <option value="Days">Days</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">Approve & Start Auction</button>
+                }
+            </div>
+
+        </div>
+    </div>
+</section>

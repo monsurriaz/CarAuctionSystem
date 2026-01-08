@@ -1,0 +1,103 @@
+@model CarAuctionSystem.Models.AdminDashboardViewModel
+@using CarAuctionSystem.Models
+
+<section class="admin-dashboard mt-4">
+    <h2 class="mb-4">Admin Dashboard</h2>
+
+    <!-- Pending Cars -->
+    <h3 class="mb-3">Pending Cars</h3>
+    @if (!Model.PendingCars.Any())
+    {
+        <div class="alert alert-info">No cars pending approval.</div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-3 g-4 mb-4">
+            @foreach (var car in Model.PendingCars)
+            {
+                <div class="col">
+                    <div class="card shadow-sm h-100">
+                        <img src="@car.ImagePath" class="card-img-top" style="height:180px; object-fit:cover;" alt="@car.Brand @car.Model" />
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">@car.Brand @car.Model</h5>
+                            <p class="card-text text-truncate">@car.Specifications</p>
+
+                            <div class="mt-auto">
+                                @Html.ActionLink("Approve & Set Auction", "ApproveCar", new { id = car.CarId }, new { @class = "btn btn-sm btn-success w-100" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <hr />
+
+    <!-- Running Auctions -->
+    <h3 class="mb-3">Running Auctions</h3>
+    @if (!Model.RunningAuctions.Any())
+    {
+        <div class="alert alert-info">No auctions are currently running.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Car</th>
+                        <th>Highest Bid</th>
+                        <th>Status</th>
+                        <th>Time Left</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var auction in Model.RunningAuctions)
+                    {
+                        var highestBid = auction.Bids.Any() ? auction.Bids.Max(b => b.Amount) : auction.Car.BasePrice;
+                        <tr>
+                            <td>@auction.Car.Brand @auction.Car.Model</td>
+                            <td>@highestBid</td>
+                            <td><span class="badge bg-success">Live</span></td>
+                            <td>
+                                <span id="countdown-@auction.CarId"></span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script>
+        var liveAuctions = [
+            @foreach (var a in Model.RunningAuctions)
+            {
+                <text>{ id: "@a.CarId", endTime: "@a.EndTime" },</text>
+            }
+        ];
+
+        liveAuctions.forEach(function(a) {
+            var countdownElem = document.getElementById("countdown-" + a.id);
+            var endTime = new Date(a.endTime).getTime();
+
+            setInterval(function () {
+                var now = new Date().getTime();
+                var diff = endTime - now;
+
+                if (diff <= 0) {
+                    countdownElem.innerHTML = "Auction ended";
+                    return;
+                }
+
+                var hours = Math.floor(diff / (1000 * 60 * 60));
+                var minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+
+                countdownElem.innerHTML = hours + "h " + minutes + "m remaining";
+            }, 1000);
+        });
+    </script>
+}

@@ -1,0 +1,11 @@
+@model IEnumerable<CarAuctionSystem.Models.Notification>
+
+<h3>Notifications</h3>
+
+@foreach (var note in Model)
+{
+    <div class="alert alert-info">
+        @note.Message
+        <small class="text-muted">@note.CreatedAt</small>
+    </div>
+}
